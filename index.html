@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Galeria 360 3D</title>
+  
+  <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
+
+  <script>
+    // Componente obrigatório para o efeito 3D (Stereo)
+    AFRAME.registerComponent('stereo', {
+      schema: { eye: { type: 'string', default: 'left' } },
+      init: function () {
+        this.layer = this.data.eye === 'left' ? 1 : 2;
+        this.el.object3D.layers.set(this.layer);
+      }
+    });
+  </script>
+</head>
+<body>
+
+  <a-scene>
+    <!-- 1. PRÉ-CARREGAMENTO: Declare todas as suas fotos aqui com IDs diferentes -->
+    <a-assets>
+      <img id="foto1" src="5.png" crossorigin="anonymous">
+<!--   <img id="foto2" src="robot.jpg" crossorigin="anonymous"> -->
+    </a-assets>
+
+ <!-- Olho Esquerdo (Metade de CIMA) - Raio reduzido para 10 metros -->
+<a-sky id="sky-esquerdo" 
+       src="#foto1" 
+       stereo="eye: left" 
+       radius="8"
+       material="repeat: 1 0.5; offset: 0 0.5">
+</a-sky>
+
+<!-- Olho Direito (Metade de BAIXO) - Raio reduzido para 10 metros -->
+<a-sky id="sky-direito" 
+       src="#foto1" 
+       stereo="eye: right" 
+       radius="8"
+       material="repeat: 1 0.5; offset: 0 0">
+</a-sky>
+
+    <a-camera look-controls></a-camera>
+  </a-scene>
+
+  <script>
+    // 2. LISTA DE IDs: Em vez do nome do arquivo, listamos os IDs do <a-assets>
+    const listaIds = [
+      '#foto1'
+    ];
+    
+    let indiceAtual = 0;
+
+    // Buscamos as duas esferas individualmente por ID para garantir a troca
+    const skyEsquerdo = document.getElementById('sky-esquerdo');
+    const skyDireito = document.getElementById('sky-direito');
+
+    function proximaImagem() {
+      indiceAtual = (indiceAtual + 1) % listaIds.length;
+      const novoId = listaIds[indiceAtual];
+      
+      // Atualiza o atributo de forma que o A-Frame limpe a textura antiga
+      skyEsquerdo.setAttribute('src', novoId);
+      skyDireito.setAttribute('src', novoId);
+
+      console.log("Alterado para o ID: " + novoId);
+    }
+
+    // Contagem de tempo (Troca a cada 5 segundos)
+    setInterval(proximaImagem, 10000);
+
+    // Comando de teclado (Seta Direita)
+    window.addEventListener('keydown', function(evento) {
+      if (evento.key === 'ArrowRight') {
+        proximaImagem();
+      }
+    });
+  </script>
+
+</body>
+</html>
